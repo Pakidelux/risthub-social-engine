@@ -1,0 +1,41 @@
+name: "01 · Anteprima Mattutina su Telegram"
+
+on:
+  schedule:
+    # Parte in automatico ogni mattina alle 07:30 UTC (08:30 ora solare / 09:30 ora legale italiana) a PC spento
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+    inputs:
+      day_override:
+        description: "Indice giorno opzionale per test (0=Lun, 1=Mar, ..., 6=Dom)"
+        required: false
+        default: ""
+      calendar_file:
+        description: "Percorso file calendario JSON"
+        required: false
+        default: "calendar/week_01.json"
+
+jobs:
+  send-telegram-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Invia anteprime del giorno sullo smartphone
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CALENDAR_FILE: ${{ inputs.calendar_file || 'calendar/week_01.json' }}
+          DAY_OVERRIDE: ${{ inputs.day_override }}
+        run: |
+          if [ -n "$DAY_OVERRIDE" ]; then
+            python3 scripts/daily_preview.py --day "$DAY_OVERRIDE"
+          else
+            python3 scripts/daily_preview.py
+          fi

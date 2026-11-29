@@ -1,0 +1,5 @@
+# Dipendenze necessarie SOLO se vuoi rigenerare nuove grafiche/video (generate_media.py).
+# Gli script di invio Telegram e pubblicazione Meta usano solo librerie standard Python 3.12 (0 secondi di installazione!).
+Pillow>=10.0.0
+imageio-ffmpeg>=0.5.1
+openpyxl>=3.1.0

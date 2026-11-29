@@ -1,0 +1,49 @@
+name: "00 · Generazione Grafiche & Video + Test Telegram"
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-preview:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configura Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Genera tutte le grafiche PNG e i 4 Video Reel MP4 (se mancanti)
+        run: |
+          if [ ! -f "media/week_01/w1_dom_ristoinfluencer_reel.mp4" ]; then
+            pip install -q Pillow imageio-ffmpeg
+            python3 scripts/generate_media.py --calendar calendar/week_01.json
+            git config user.name "Regia Social RistHub"
+            git config user.email "noreply@risthub.com"
+            git add media/
+            git commit -m "Aggiunta automatica grafiche e video Reel Settimana 1 [skip ci]" || true
+            git push
+          else
+            echo "Media Settimana 1 già presenti nel repository."
+          fi
+
+      - name: Invia subito anteprima di benvenuto (Lunedì) su Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            python3 scripts/daily_preview.py --day 0
+          else
+            echo "Secrets Telegram non ancora configurati, salto invio test."
+          fi

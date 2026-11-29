@@ -1,0 +1,55 @@
+name: "02 · Pubblica Contenuto Approvato (Meta Graph API)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_id:
+        description: "ID del contenuto approvato da Telegram (es. w1_lun_ristoturni_post)"
+        required: true
+      target:
+        description: "Destinazione (both, ig, fb)"
+        required: true
+        default: "both"
+      calendar_file:
+        description: "Percorso file calendario JSON"
+        required: false
+        default: "calendar/week_01.json"
+
+jobs:
+  publish-social:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pubblica su Facebook e/o Instagram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PUBLIC_MEDIA_BASE_URL: ${{ secrets.PUBLIC_MEDIA_BASE_URL }}
+          # 1. RistHub Network
+          FB_PAGE_ID_RISTHUB: ${{ secrets.FB_PAGE_ID_RISTHUB }}
+          IG_USER_ID_RISTHUB: ${{ secrets.IG_USER_ID_RISTHUB }}
+          META_PAGE_TOKEN_RISTHUB: ${{ secrets.META_PAGE_TOKEN_RISTHUB }}
+          # 2. RistHub Academy
+          FB_PAGE_ID_ACADEMY: ${{ secrets.FB_PAGE_ID_ACADEMY }}
+          IG_USER_ID_ACADEMY: ${{ secrets.IG_USER_ID_ACADEMY }}
+          META_PAGE_TOKEN_ACADEMY: ${{ secrets.META_PAGE_TOKEN_ACADEMY }}
+          # 3. RistoTurni
+          FB_PAGE_ID_RISTOTURNI: ${{ secrets.FB_PAGE_ID_RISTOTURNI }}
+          IG_USER_ID_RISTOTURNI: ${{ secrets.IG_USER_ID_RISTOTURNI }}
+          META_PAGE_TOKEN_RISTOTURNI: ${{ secrets.META_PAGE_TOKEN_RISTOTURNI }}
+          # 4. Ristoinfluencer
+          FB_PAGE_ID_RISTOINFLUENCER: ${{ secrets.FB_PAGE_ID_RISTOINFLUENCER }}
+          IG_USER_ID_RISTOINFLUENCER: ${{ secrets.IG_USER_ID_RISTOINFLUENCER }}
+          META_PAGE_TOKEN_RISTOINFLUENCER: ${{ secrets.META_PAGE_TOKEN_RISTOINFLUENCER }}
+        run: |
+          python3 scripts/meta_publisher.py \
+            --item-id "${{ inputs.item_id }}" \
+            --target "${{ inputs.target }}" \
+            --calendar "${{ inputs.calendar_file || 'calendar/week_01.json' }}"
